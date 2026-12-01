@@ -107,6 +107,16 @@ export const BATCH_OPTIONS = [
   { value: 'unknown', label: 'Ще не знаю' },
 ] as const;
 
+// Хто купує. Питання квіза: менеджер одразу бачить, під кого рахувати
+// партію — під одну точку чи під мережу.
+export const BUSINESS_OPTIONS = [
+  { value: 'shop',        emoji: '🏪', label: 'Магазин / мінімаркет' },
+  { value: 'chain',       emoji: '🏬', label: 'Мережа магазинів' },
+  { value: 'marketplace', emoji: '💻', label: 'Маркетплейс / онлайн-магазин' },
+  { value: 'horeca',      emoji: '🍜', label: 'HoReCa — кафе, бар, ресторан' },
+  { value: 'distribution', emoji: '📦', label: 'Дистрибуція / інше' },
+] as const;
+
 export const WHY = [
   {
     emoji: '📱',

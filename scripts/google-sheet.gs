@@ -1,5 +1,6 @@
 /**
- * Приймає заявки з форми на /form і дописує їх рядком у Google-таблицю.
+ * Приймає заявки з форми на /form і з квіза на /quiz та дописує їх
+ * рядком у Google-таблицю.
  *
  * Як підключити (5 хвилин):
  *  1. Відкрийте свою таблицю → Розширення → Apps Script.
@@ -38,6 +39,7 @@ const COLUMNS = [
   'utm_medium',
   'utm_campaign',
   'Сторінка',
+  'Тип бізнесу',
 ];
 
 function doPost(e) {
@@ -62,6 +64,7 @@ function doPost(e) {
       data.utm_medium || '',
       data.utm_campaign || '',
       data.page_url || '',
+      data.business || '',
     ]);
 
     return reply({ ok: true });
@@ -108,5 +111,6 @@ function testAppend() {
     flavors: 'Carbonara, Cheese',
     batch: '15 ящиків',
     request: 'перевірка',
+    business: 'Магазин / мінімаркет',
   }) } });
 }

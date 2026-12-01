@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { normalizeUaPhone } from '@/lib/phone';
-import { BATCH_OPTIONS, FLAVORS } from '@/lib/content';
+import { BATCH_OPTIONS, BUSINESS_OPTIONS, FLAVORS } from '@/lib/content';
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 // Один або кілька отримувачів через кому: "-1001234567890,123456789"
@@ -62,6 +62,8 @@ function utmOf(pageUrl = '') {
 type Lead = {
   name?: string;
   phone?: string;
+  /** Тип бізнесу — питає тільки квіз, на /form цього кроку немає. */
+  business?: string;
   flavors?: string[];
   batch?: string;
   request?: string;
@@ -73,6 +75,7 @@ type Lead = {
 type Clean = {
   name: string;
   phone: string;
+  business: string;
   flavors: string[];
   batch: string;
   request: string;
@@ -89,6 +92,7 @@ function buildMessage(c: Clean) {
 
   // Смаки й партія йдуть одним блоком, а не двома через порожній рядок.
   const order: string[] = [];
+  if (c.business) order.push(`🏪 <b>Бізнес:</b> ${esc(c.business)}`);
   if (c.flavors.length) order.push(`🍜 <b>Смаки:</b> ${esc(c.flavors.join(', '))}`);
   if (c.batch) order.push(`📦 <b>Партія:</b> ${esc(c.batch)}`);
   if (order.length) lines.push('', ...order);
@@ -131,6 +135,7 @@ async function saveToSheet(c: Clean) {
         secret: SHEET_SECRET,
         date: kyivTime(),
         name: c.name,
+        business: c.business,
         // Без «+»: Sheets читає «+380…» як формулу і показує #ERROR!.
         // Прибираємо його тут, щоб не залежати від поведінки Apps Script.
         phone: c.phone.replace(/^\+/, ''),
@@ -202,6 +207,7 @@ export async function POST(req: Request) {
   const clean: Clean = {
     name: lead.name.trim(),
     phone,
+    business: BUSINESS_OPTIONS.find((o) => o.value === lead.business)?.label ?? '',
     flavors: (lead.flavors ?? []).filter((f) => known.has(f)),
     batch: BATCH_OPTIONS.find((o) => o.value === lead.batch)?.label ?? '',
     request: raw.length > 800 ? `${raw.slice(0, 800)}…` : raw,
